@@ -61,11 +61,13 @@
       "flush_dns_cache": {
         "name": "Flush DNS Cache"
       },
-      "upgrade_core": {
-        "name": "Upgrade Core"
-      },
       "upgrade_geo": {
         "name": "Upgrade GEO Databases"
+      }
+    },
+    "update": {
+      "core_update": {
+        "name": "Core Update"
       }
     },
     "select": {
@@ -103,19 +105,6 @@
       },
       "rule_provider_count": {
         "name": "Rule Provider Count"
-      },
-      "core_update": {
-        "name": "Core Update Check",
-        "state": {
-          "up_to_date": "Up to date",
-          "checking": "Checking"
-        },
-        "state_attributes": {
-          "current_version": { "name": "Current Version" },
-          "latest_version": { "name": "Latest Version" },
-          "published_at": { "name": "Published At" },
-          "is_meta": { "name": "Is Meta" }
-        }
       },
       "netflix_service": {
         "name": "Netflix",

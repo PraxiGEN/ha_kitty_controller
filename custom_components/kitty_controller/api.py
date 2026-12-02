@@ -244,6 +244,7 @@ class KittyAPI:
                 return {
                     "tag_name": tag,
                     "published_at": str(payload.get("published_at", "")),
+                    "html_url": str(payload.get("html_url", "")),
                 }
         except asyncio.TimeoutError as err:
             _LOGGER.debug("查询小猫咪最新版本超时: %s", err)

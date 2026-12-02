@@ -61,11 +61,13 @@
       "flush_dns_cache": {
         "name": "清除 DNS 缓存"
       },
-      "upgrade_core": {
-        "name": "升级内核"
-      },
       "upgrade_geo": {
         "name": "升级 GEO 数据库"
+      }
+    },
+    "update": {
+      "core_update": {
+        "name": "内核更新"
       }
     },
     "select": {
@@ -103,19 +105,6 @@
       },
       "rule_provider_count": {
         "name": "规则集合数量"
-      },
-      "core_update": {
-        "name": "核心更新检查",
-        "state": {
-          "up_to_date": "已是最新版本",
-          "checking": "检测中"
-        },
-        "state_attributes": {
-          "current_version": { "name": "当前版本" },
-          "latest_version": { "name": "最新版本" },
-          "published_at": { "name": "发布日期" },
-          "is_meta": { "name": "是否为元数据" }
-        }
       },
       "netflix_service": {
         "name": "Netflix",

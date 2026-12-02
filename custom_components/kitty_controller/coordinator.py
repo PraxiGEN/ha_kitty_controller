@@ -99,7 +99,8 @@ class KittyControllerCoordinator(DataUpdateCoordinator[KittyData]):
         }
 
         # 版本检查节流（monotonic 时间戳）与最近一次成功结果缓存
-        self._last_release_check: float = 0.0
+        # 负值初始化：确保首次刷新必然触发版本检查（uptime 可能不足一个检查间隔）
+        self._last_release_check: float = -UPDATE_CHECK_INTERVAL.total_seconds()
         self._release_info: dict[str, str] | None = None
 
         self.api = KittyAPI(

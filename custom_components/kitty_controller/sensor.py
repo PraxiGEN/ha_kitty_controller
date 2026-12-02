@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -13,7 +12,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
 )
 from homeassistant.const import UnitOfDataRate, UnitOfInformation
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -32,45 +31,6 @@ class KittySensorEntityDescription(SensorEntityDescription):
     attr_fn: Callable[[KittyData], dict[str, Any] | None] | None = None
     # ENUM 传感器的合法状态列表（配合翻译 state 段本地化显示）
     options: list[str] | None = None
-    # 动态生成 ENUM options 的函数（状态值含动态版本号等场景），每次刷新时调用
-    options_fn: Callable[[KittyData], list[str]] | None = None
-
-def _parse_version(value: str) -> tuple[int, int, int]:
-    """提取版本号三元组（"v1.19.0-alpha" → (1,19,0)），忽略 pre-release 后缀。"""
-    match = re.search(r"(\d+)\.(\d+)\.(\d+)", value)
-    if not match:
-        return (0, 0, 0)
-    return tuple(int(part) for part in match.groups())  # type: ignore[return-value]
-
-def _core_update_state(data: KittyData) -> str | None:
-    """版本对比状态：有新版本显示版本号，无新版显示 up_to_date。 """
-    current = data.version
-    if not current:
-        return None
-    latest = (data.release or {}).get("tag_name")
-    if not latest:
-        return "checking"
-    if _parse_version(latest) > _parse_version(current):
-        return latest
-    return "up_to_date"
-
-def _core_update_options(data: KittyData) -> list[str]:
-    """ENUM 合法状态列表：固定状态码 + 动态最新版本号（否则 ENUM 拒写状态）。"""
-    options = ["up_to_date", "checking"]
-    latest = (data.release or {}).get("tag_name")
-    if latest:
-        options.insert(0, latest)
-    return options
-
-def _core_update_attrs(data: KittyData) -> dict[str, Any] | None:
-    """版本对比详情。"""
-    release = data.release or {}
-    return {
-        "current_version": data.version,
-        "latest_version": release.get("tag_name"),
-        "published_at": release.get("published_at") or None,
-        "is_meta": data.meta,
-    }
 
 # 静态传感器：展示元数据与取值逻辑都在平台侧声明
 SENSOR_DESCRIPTIONS: dict[str, KittySensorEntityDescription] = {
@@ -154,18 +114,6 @@ SENSOR_DESCRIPTIONS: dict[str, KittySensorEntityDescription] = {
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: len(d.provider_rules.get("providers", {}) or {}),
     ),
-    # 核心更新检查：协调器每 6 小时查一次 GitHub 最新正式版，ENUM + 动态 options
-    "core_update": KittySensorEntityDescription(
-        key="core_update",
-        translation_key="core_update",
-        icon="mdi:update",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        device_class=SensorDeviceClass.ENUM,
-        options=["up_to_date", "checking"],
-        options_fn=_core_update_options,
-        value_fn=_core_update_state,
-        attr_fn=_core_update_attrs,
-    ),
 }
 
 async def async_setup_entry(
@@ -202,21 +150,8 @@ class KittySensorEntity(BaseEntity, SensorEntity):
         super().__init__(coordinator, entry_id)
         self.entity_description = description
         self._attr_unique_id = f"{entry_id}_{description.key}"
-        if description.options_fn is not None:
-            # 动态 options（状态含版本号等运行时值）：用当前数据初始化，
-            # 避免首次注册时 state 已是版本号却不在静态 options 中而抛 ValueError
-            self._attr_options = description.options_fn(self.coordinator.data)
-        elif description.options is not None:
+        if description.options is not None:
             self._attr_options = description.options
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """刷新后先同步动态 ENUM options，再重写状态。"""
-        if self.entity_description.options_fn is not None:
-            self._attr_options = self.entity_description.options_fn(
-                self.coordinator.data
-            )
-        super()._handle_coordinator_update()
 
     @property
     def native_value(self) -> float | int | str | None:
