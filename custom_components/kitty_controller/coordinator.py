@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -18,6 +17,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import KittyAPI
 from .const import (
     DOMAIN,
+    LOGGER,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STREAMING_DETECTION,
     DEFAULT_DEVICE_NAME,
@@ -25,8 +25,6 @@ from .const import (
     CONF_DEVICE_NAME,
     CONF_DEFAULT_GROUPS,
 )
-
-_LOGGER = logging.getLogger(__name__)
 
 def slugify(value: str) -> str:
     """转安全 ID 片段：保留中文与 ASCII 字母数字，其余替换为下划线。"""
@@ -112,23 +110,11 @@ class KittyControllerCoordinator(DataUpdateCoordinator[KittyData]):
 
         super().__init__(
             hass,
-            _LOGGER,
+            LOGGER,
             config_entry=config_entry,
             name=self.device_name,
             update_method=self._async_update_data,
             update_interval=timedelta(seconds=self.poll_interval),
-        )
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """设备信息：标识符用 entry_id（稳定、与 IP 等易变字段无关）。"""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.entry_id)},
-            name=f"{self.device_name}",
-            manufacturer="MetaCubeX",
-            model="Mihomo",
-            sw_version=self.data.version if self.data else None,
-            configuration_url=f"{self.host}ui"
         )
 
     async def _async_update_data(self) -> KittyData:
@@ -148,9 +134,9 @@ class KittyControllerCoordinator(DataUpdateCoordinator[KittyData]):
             result = await self.api.get_latest_release()
             if result is not None:
                 self._release_info = result
-                _LOGGER.debug("获取小猫咪最新版本: %s", result.get("tag_name"))
+                LOGGER.debug("获取小猫咪最新版本: %s", result.get("tag_name"))
             else:
-                _LOGGER.warning(
+                LOGGER.warning(
                     "无法获取小猫咪最新版本信息，核心更新检查传感器将显示'检测中'。"
                     "下次重试将在 %d 小时后。",
                     int(UPDATE_CHECK_INTERVAL.total_seconds() // 3600),
@@ -220,3 +206,15 @@ class KittyControllerCoordinator(DataUpdateCoordinator[KittyData]):
                 )
             )
         return groups
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """设备信息：标识符用 entry_id（稳定、与 IP 等易变字段无关）。"""
+        return DeviceInfo(
+            identifiers={(DOMAIN, self.entry_id)},
+            name=f"{self.device_name}",
+            manufacturer="MetaCubeX",
+            model="Mihomo",
+            sw_version=self.data.version if self.data else None,
+            configuration_url=f"{self.host}ui"
+        )
