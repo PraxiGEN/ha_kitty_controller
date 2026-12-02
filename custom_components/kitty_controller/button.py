@@ -1,7 +1,6 @@
 """Kitty Controller 按钮平台。"""
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from typing import Final
 
@@ -14,11 +13,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import RESTART_BODY
 from .base import BaseEntity
-from .const import DOMAIN
+from .const import DOMAIN, LOGGER
 from .coordinator import KittyControllerCoordinator
 from .types import KittyConfigEntry
-
-_LOGGER = logging.getLogger(__name__)
 
 @dataclass(frozen=True, kw_only=True)
 class KittyButtonEntityDescription(ButtonEntityDescription):
@@ -93,7 +90,7 @@ class KittyButtonEntity(BaseEntity, ButtonEntity):
             json_body = RESTART_BODY if endpoint[1].startswith("upgrade") else None
             await self.coordinator.api.async_request(*endpoint, json_data=json_body)
         except Exception as err:
-            _LOGGER.error("按钮动作执行失败: %s", err)
+            LOGGER.error("按钮动作执行失败: %s", err)
             await self._send_notification(success=False, error=str(err))
             raise HomeAssistantError(f"动作执行失败: {err}") from err
         else:

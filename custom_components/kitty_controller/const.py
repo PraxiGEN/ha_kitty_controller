@@ -1,10 +1,11 @@
 """Kitty Controller 常量。"""
 from __future__ import annotations
 
+import logging
 from homeassistant.const import Platform
 
+LOGGER = logging.getLogger(__package__)
 DOMAIN = "kitty_controller"
-
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.SELECT,

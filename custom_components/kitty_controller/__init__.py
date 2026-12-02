@@ -1,8 +1,5 @@
 """Kitty Controller 集成入口。"""
-
 from __future__ import annotations
-
-import logging
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
@@ -12,9 +9,6 @@ from .coordinator import KittyControllerCoordinator
 from .services import async_setup_services
 from .types import KittyConfigEntry, KittyRuntimeData
 
-_LOGGER = logging.getLogger(__name__)
-
-# 本集成仅通过配置流设置，无 YAML 配置参数
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:

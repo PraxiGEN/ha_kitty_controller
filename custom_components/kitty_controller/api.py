@@ -3,15 +3,13 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 import time
 from typing import Any
 
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
-_LOGGER = logging.getLogger(__name__)
+from .const import LOGGER
 
 # 协调器每轮轮询的固定端点：(数据键, 端点路径)，全部为 GET
 _POLL_ENDPOINTS: tuple[tuple[str, str], ...] = (
@@ -97,7 +95,7 @@ class KittyAPI:
     ) -> Any:
         """发起请求，返回解析后的 JSON（204 空响应返回 None）。"""
         url = f"{self.host}{endpoint}"
-        _LOGGER.debug("小猫咪 API %s %s", method, url)
+        LOGGER.debug("小猫咪 API %s %s", method, url)
         try:
             async with self._session.request(
                 method,
@@ -161,7 +159,7 @@ class KittyAPI:
         data: dict[str, Any] = {}
         for (key, _), result in zip(_POLL_ENDPOINTS, results):
             if isinstance(result, Exception):
-                _LOGGER.debug("获取 %s 失败: %s", key, result)
+                LOGGER.debug("获取 %s 失败: %s", key, result)
                 continue
             data[key] = result if isinstance(result, dict) else {}
 
@@ -172,7 +170,7 @@ class KittyAPI:
     async def _fetch_stream_sample(self, endpoint: str) -> dict[str, Any]:
         """读取流式子端点（/traffic、/memory）的最新一帧。"""
         url = f"{self.host}{endpoint}"
-        _LOGGER.debug("小猫咪流式采样 %s", url)
+        LOGGER.debug("小猫咪流式采样 %s", url)
         try:
             async with self._session.get(
                 url,
@@ -220,7 +218,7 @@ class KittyAPI:
         streaming: dict[str, Any] = {}
         for service, result in zip(SERVICE_TABLE, results):
             if isinstance(result, Exception):
-                _LOGGER.debug("流媒体探测 %s 失败: %s", service, result)
+                LOGGER.debug("流媒体探测 %s 失败: %s", service, result)
                 streaming[service] = {"latency": -1, "status_code": 0}
             else:
                 streaming[service] = result
@@ -235,7 +233,7 @@ class KittyAPI:
                 timeout=aiohttp.ClientTimeout(total=10),
             ) as response:
                 if response.status != 200:
-                    _LOGGER.debug("GitHub 返回 HTTP %s", response.status)
+                    LOGGER.debug("GitHub 返回 HTTP %s", response.status)
                     return None
                 payload = await response.json()
                 tag = str(payload.get("tag_name", "")).strip()
@@ -247,13 +245,13 @@ class KittyAPI:
                     "html_url": str(payload.get("html_url", "")),
                 }
         except asyncio.TimeoutError as err:
-            _LOGGER.debug("查询小猫咪最新版本超时: %s", err)
+            LOGGER.debug("查询小猫咪最新版本超时: %s", err)
             return None
         except aiohttp.ClientError as err:
-            _LOGGER.debug("查询小猫咪最新版本失败: %s", err)
+            LOGGER.debug("查询小猫咪最新版本失败: %s", err)
             return None
         except Exception as err:  # noqa: BLE001 - 版本检查失败不影响整体功能
-            _LOGGER.error("查询小猫咪最新版本异常: %s", err)
+            LOGGER.error("查询小猫咪最新版本异常: %s", err)
             return None
 
     async def get_url_status(
@@ -271,8 +269,8 @@ class KittyAPI:
             return {"latency": -1, "status_code": 0}
         except aiohttp.ClientError as err:
             duration = time.monotonic() - start_time
-            _LOGGER.debug("流媒体探测错误 %s: %s", url, err)
+            LOGGER.debug("流媒体探测错误 %s: %s", url, err)
             return {"latency": duration, "status_code": 0}
         except Exception as err:  # noqa: BLE001 - never crash the update for a probe
-            _LOGGER.error("流媒体探测错误 %s: %s", url, err)
+            LOGGER.error("流媒体探测错误 %s: %s", url, err)
             return {"latency": -1, "status_code": 0}
