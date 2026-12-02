@@ -42,14 +42,6 @@ BUTTON_DESCRIPTIONS: Final[dict[str, KittyButtonEntityDescription]] = {
         entity_category=EntityCategory.DIAGNOSTIC,
         endpoint=("POST", "cache/dns/flush"),
     ),
-    "upgrade_core": KittyButtonEntityDescription(
-        key="upgrade_core",
-        translation_key="upgrade_core",
-        icon="mdi:update",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        # 升级内核会重启内核进程，集成将短暂失联，故归为诊断类默认禁用
-        endpoint=("POST", "upgrade"),
-    ),
     "upgrade_geo": KittyButtonEntityDescription(
         key="upgrade_geo",
         translation_key="upgrade_geo",
@@ -97,7 +89,7 @@ class KittyButtonEntity(BaseEntity, ButtonEntity):
         if endpoint is None:
             raise HomeAssistantError("该按钮未定义动作。")
         try:
-            # 升级内核与升级 GEO 同升级类动作，与重启核心一致携带空请求体
+            # 升级类动作与重启核心一致携带空请求体
             json_body = RESTART_BODY if endpoint[1].startswith("upgrade") else None
             await self.coordinator.api.async_request(*endpoint, json_data=json_body)
         except Exception as err:
