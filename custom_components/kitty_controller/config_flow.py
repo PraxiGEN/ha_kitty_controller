@@ -1,11 +1,8 @@
 """Kitty Controller 配置流。"""
-
 from __future__ import annotations
 
-import logging
 import re
 from typing import Any
-
 import voluptuous as vol
 from yarl import URL
 
@@ -39,11 +36,10 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STREAMING_DETECTION,
     DOMAIN,
+    LOGGER,
     MIN_SCAN_INTERVAL,
     MAX_SCAN_INTERVAL,
 )
-
-_LOGGER = logging.getLogger(__name__)
 
 class KittyControllerConfigFlow(ConfigFlow, domain=DOMAIN):
     """处理小猫咪控制器的配置流。"""
@@ -82,7 +78,7 @@ class KittyControllerConfigFlow(ConfigFlow, domain=DOMAIN):
         except (APIClientError, APIConnectionError):
             errors["base"] = "cannot_connect"
         except Exception:
-            _LOGGER.exception("测试小猫咪连接时出现意外错误")
+            LOGGER.exception("测试小猫咪连接时出现意外错误")
             errors["base"] = "unknown"
         return errors
 
