@@ -1,7 +1,6 @@
 """Kitty Controller 传感器平台。"""
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -20,8 +19,6 @@ from .api import SERVICE_TABLE
 from .base import BaseEntity
 from .coordinator import KittyControllerCoordinator, KittyData, slugify
 from .types import KittyConfigEntry
-
-_LOGGER = logging.getLogger(__name__)
 
 @dataclass(frozen=True, kw_only=True)
 class KittySensorEntityDescription(SensorEntityDescription):
