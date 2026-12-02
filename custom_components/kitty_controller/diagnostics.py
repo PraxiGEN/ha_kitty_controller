@@ -1,9 +1,7 @@
 """Kitty Controller 诊断平台。"""
-
 from __future__ import annotations
 
 from typing import Any
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
