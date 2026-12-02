@@ -5,7 +5,6 @@ import asyncio
 import json
 from typing import Any, Final
 from urllib.parse import quote
-
 import voluptuous as vol
 
 from homeassistant.const import CONF_DEVICE_ID
