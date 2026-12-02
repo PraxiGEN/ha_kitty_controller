@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Final
 
@@ -20,8 +19,6 @@ from .api import RESTART_BODY
 from .base import BaseEntity
 from .coordinator import KittyControllerCoordinator, KittyData
 from .types import KittyConfigEntry
-
-_LOGGER = logging.getLogger(__name__)
 
 # 升级触发内核重启、集成短暂失联；等待窗口后再刷新，避免立刻刷新必失败
 UPGRADE_SETTLE_DELAY: Final = 15
