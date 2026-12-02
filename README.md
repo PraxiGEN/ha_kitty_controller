@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/PraxiGEN/ha_kitty_controller)](https://github.com/PraxiGEN/ha_kitty_controller/releases)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_kitty_controller/blob/main/LICENSE)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
 ## 小猫咪（KittY Controller）是专为 Home Assistant 打造的 mihomo内核 管理集成插件。完全基于内核官方 REST API 构建，提供纯异步、稳定且安全的网络监控与自动化体验。
 
@@ -28,27 +28,32 @@
 
 ## 📦 安装
 
-### 通过 HACS 安装（推荐）
+### 通过自定义存储库添加（推荐）
 
-1. 在 HACS 的"集成"部分，点击右上角的三点菜单
-2. 选择"自定义存储库"
-3. 在存储库字段输入：
-   ```yaml
-   https://github.com/PraxiGEN/ha_kitty_controller
-   ```
-4. 类别选择"集成"
-5. 点击"添加"保存
-6. 在 HACS 中找到"KittY Controller"集成并点击安装
-7. 重启 Home Assistant
+> 自 Home Assistant **2026.11** 起，HACS 已内置为系统自带的 **市场（Marketplace）**，位于 **设置 > 市场**；更早版本请先独立安装 [HACS](https://www.hacs.xyz/)。
 
-### 手动安装
+**操作步骤：**
 
-1. 下载最新的:
-   ```yaml
-   https://github.com/PraxiGEN/ha_kitty_controller
-   ```
-2. 解压并将 `kitty_controller` 文件夹放入 Home Assistant 的 `custom_components` 目录
+1. 打开 Home Assistant，进入 **设置 > 市场**，点击右上角 **⋮ 菜单 > 自定义存储库**
+2. 仓库地址填入：
+```yaml
+https://github.com/PraxiGEN/ha_kitty_controller
+```
+3. 类别选择 **集成（Integration）**，点击 **添加**
+4. 回到市场搜索 **“KittY Controller”**（或 `小猫咪`），进入详情页点击 **安装**
+5. 安装完成后进入配置向导，填写内核 **接入地址** 与 **密钥（Bearer Token）**，按需启用 HTTPS 与不安全证书选项
+
+>  安装或更新后仅在 Home Assistant 提示时重启。
+
+### 手动安装（离线/无市场环境）
+
+1. 下载最新的 Release：
+```yaml
+https://github.com/PraxiGEN/ha_kitty_controller/releases
+```
+2. 解压并将 `custom_components/kitty_controller` 文件夹放入 Home Assistant 的 `custom_components` 目录
 3. 重启 Home Assistant
+4. 前往 **设置 > 设备与服务 > 添加集成**，搜索 **KittY Controller** 完成配置
 
 ## 📖 文档导航
 - [🚀 详细配置与使用教程 (DOCS.md)](md/DOCS.md)
