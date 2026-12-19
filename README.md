@@ -31,13 +31,14 @@
 
 ### 通过 HACS / 市场安装（推荐）
 
-本集成尚未进入市场默认列表，需先添加自定义存储库。
-
 > 自 Home Assistant **2026.11** 起，HACS 已内置为系统自带的 **市场（Marketplace）**，位于 **设置 > 市场**；更早版本请先独立安装 [HACS](https://www.hacs.xyz/)。
 
-1. 打开 Home Assistant，进入 **设置 > 市场**（更早版本为 HACS），点击右上角 **⋮ 菜单 > 自定义存储库**。
-2. 仓库地址填入 `https://github.com/PraxiGEN/ha_kitty_controller`，类别选择 **集成（Integration）**，点击 **添加**。
-3. 搜索 **“小猫咪”** 或 `KittY Controller`，进入详情页点击 **安装**。
+本集成尚未进入市场默认列表，需先添加自定义存储库。
+
+1. 打开 Home Assistant，进入 **设置 > 市场**。
+2. 点击右上角 **⋮ 菜单 > 自定义存储库**。
+3. 仓库地址填入 `https://github.com/PraxiGEN/ha_kitty_controller`，类别选择 **集成（Integration）**，点击 **添加**。
+4. 搜索 **“小猫咪”** 或 `KittY Controller`，进入详情页点击 **安装**。
 
 > 安装或更新后仅在 Home Assistant 提示时重启。
 
